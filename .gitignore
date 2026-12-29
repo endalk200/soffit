@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Build output
+.build/
+build/
+DerivedData/
+*.xcresult
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+
+# Local signing settings
+*.local.xcconfig
+*.p12
+*.mobileprovision
+*.provisionprofile
