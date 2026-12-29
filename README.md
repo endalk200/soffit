@@ -30,13 +30,15 @@ You need macOS 27 and Xcode 27.2 or later.
    make install
    ```
 
-2. In the Soffit window, click **Allow…**. macOS opens its Accessibility prompt.
-3. In **System Settings › Privacy & Security › Accessibility**, turn on **Soffit**. The list of apps fills in. The menu bar flickers once while Soffit looks for icons that macOS has moved out of view.
+2. In the Soffit window, click **Open System Settings**. It opens the list **System & App Protection Override**. Before macOS 27.3, the list is called **Device Control and Data Access**.
+3. Click **+**, choose Soffit from the Applications folder, choose **Override System Protections**, and confirm. The list of apps in Soffit fills in. The menu bar flickers once while Soffit looks for icons that macOS has moved out of view.
 4. Turn off the switch of each app you want to hide.
 
 Soffit has to run from the Applications folder. From any other folder, macOS would hide Soffit's own icon together with the others, so Soffit refuses to hide anything there.
 
-macOS ties the Accessibility permission to the app's signature. Without a signing identity, each build has a new signature. After you install a new build, select Soffit in the Accessibility list, remove it with **−**, and allow it again. To keep the permission between builds, sign with your own identity: `make install SIGN_IDENTITY="Apple Development"`.
+macOS describes this permission as full control of your Mac, because it has no smaller one for reading the menu bar. Soffit uses it to see which apps have icons, and to press the clock for you while icons are hidden. If you choose **Choose Apps** instead, Soffit lists only the apps you pick.
+
+macOS ties the permission to the app's signature. Without a signing identity, each build has a new signature. After you install a new build, select Soffit in the list, remove it with **−**, and add it again. To keep the permission between builds, sign with your own identity: `make install SIGN_IDENTITY="Apple Development"`.
 
 ## Use Soffit
 
@@ -54,7 +56,7 @@ If you quit Soffit, or if it crashes, every icon comes back.
 
 Menu bar apps used to hide icons with a very wide invisible spacer that pushed them off the screen. macOS 27 drops a spacer that is too wide, so that method stopped working.
 
-Soffit takes a different route. It finds the icons through Accessibility, then gives macOS a list of the apps that may appear in the menu bar. When you want everything back, Soffit withdraws the list.
+Soffit takes a different route. It finds the icons through the macOS Accessibility API, then gives macOS a list of the apps that may appear in the menu bar. When you want everything back, Soffit withdraws the list.
 
 That route has limits:
 

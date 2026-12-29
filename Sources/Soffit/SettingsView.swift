@@ -13,7 +13,7 @@ struct SettingsView: View {
             .symbolRenderingMode(.multicolor)
         }
       }
-      if !model.isTrusted { permission }
+      if model.access != .full { permission }
       apps
       behavior
     }
@@ -31,19 +31,32 @@ struct SettingsView: View {
 
   private var permission: some View {
     Section {
-      LabeledContent {
-        Button("Allow…") { MenuBarReader.requestTrust() }
-      } label: {
-        Text("Soffit needs Accessibility")
-        Text("macOS asks for this before an app may see which icons are in the menu bar.")
+      VStack(alignment: .leading, spacing: 8) {
+        if model.access == .limited {
+          Text("Soffit can see only some apps").font(.headline)
+          Text(
+            "Icons of the apps you did not choose are missing from this list. To see them all, remove Soffit in “\(MenuBarAccess.settingName)”, add it again, and choose Override System Protections."
+          )
+        } else {
+          Text("Let Soffit find your icons").font(.headline)
+          Text("1. Open System Settings. It shows “\(MenuBarAccess.settingName)”.")
+          Text("2. Click + and choose Soffit from Applications.")
+          Text("3. Choose Override System Protections, and confirm.")
+          Text(
+            "macOS describes this as full control of your Mac. Soffit uses it only to see which apps have icons, and to open Notification Center while icons are hidden."
+          )
+          .font(.callout).foregroundStyle(.secondary)
+        }
+        Button("Open System Settings") { MenuBarAccess.openSettings() }
       }
+      .fixedSize(horizontal: false, vertical: true)
     }
   }
 
   private var apps: some View {
     Section {
       if model.rows.isEmpty {
-        Text(model.isTrusted ? "No icons found yet." : "Your apps appear here after you allow it.")
+        Text(model.access == .none ? "Your apps appear here after that." : "No icons found yet.")
           .foregroundStyle(.secondary)
       }
       ForEach(model.rows) { row in
@@ -72,7 +85,7 @@ struct SettingsView: View {
           }
           .labelStyle(.iconOnly)
           .buttonStyle(.borderless)
-          .disabled(!model.isTrusted)
+          .disabled(model.access == .none)
           .help("Look for more icons. The menu bar flickers for a moment.")
         }
       }

@@ -4,13 +4,6 @@ import SoffitCore
 
 /// Reads the menu bar through Accessibility.
 enum MenuBarReader {
-  static var isTrusted: Bool { AXIsProcessTrusted() }
-
-  /// Asks macOS to show its Accessibility prompt.
-  static func requestTrust() {
-    _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-  }
-
   private static let menuBarAgent = "com.apple.MenuBarAgent"
   private static let overflowButton = "menu-bar-overflow-indicator"
   private static let clock = "com.apple.menuextra.clock"
@@ -20,7 +13,7 @@ enum MenuBarReader {
   /// Finds the apps that show icons, or returns nil without permission.
   @MainActor
   static func scan() async -> MenuBarScan? {
-    guard isTrusted else { return nil }
+    guard MenuBarAccess.current != .none else { return nil }
     let apps = NSWorkspace.shared.runningApplications
       .filter { $0.activationPolicy != .prohibited }
       .compactMap { app in app.bundleIdentifier.map { (id: $0, pid: app.processIdentifier) } }
@@ -42,7 +35,7 @@ enum MenuBarReader {
   /// Returns the clock if it is at this point. The point has its origin at the
   /// top left of the main display.
   static func clock(at point: CGPoint) -> AXUIElement? {
-    guard isTrusted else { return nil }
+    guard MenuBarAccess.current != .none else { return nil }
     var element: AXUIElement?
     AXUIElementCopyElementAtPosition(
       AXUIElementCreateSystemWide(), Float(point.x), Float(point.y), &element)

@@ -12,7 +12,7 @@ final class AppModel {
   let loginItem = LoginItem()
   let shortcut: GlobalShortcut
 
-  private(set) var isTrusted = MenuBarReader.isTrusted
+  private(set) var access = MenuBarAccess.current
   private var runningApps: [RunningApp] = []
 
   @ObservationIgnored private let clockClicks: ClockClicks
@@ -70,10 +70,11 @@ final class AppModel {
 
   /// Updates what the user can change outside Soffit, while Settings is open.
   func refreshPermissions() {
-    let wasTrusted = isTrusted
-    isTrusted = MenuBarReader.isTrusted
+    let previous = access
+    access = MenuBarAccess.current
     loginItem.refresh()
-    if isTrusted, !wasTrusted { findIcons() }
+    // More access can bring more icons, also from Apple's overflow.
+    if access != previous, access != .none { Task { await finder.search() } }
   }
 
   /// Fills the list. The first time, it also searches Apple's overflow.
