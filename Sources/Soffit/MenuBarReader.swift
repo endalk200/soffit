@@ -10,6 +10,13 @@ enum MenuBarReader {
   private static let notificationCenter = "com.apple.notificationcenterui"
   private static let widgetButton = "widget-editor-button"
 
+  /// Limits how long an app that hangs can hold up Soffit. By default, each
+  /// request to it takes more than a second.
+  static func limitWaiting() {
+    // On the system-wide element, this sets the limit for every request.
+    AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.25)
+  }
+
   /// Finds the apps that show icons, or returns nil without permission.
   @MainActor
   static func scan() async -> MenuBarScan? {
@@ -19,12 +26,13 @@ enum MenuBarReader {
       .compactMap { app in app.bundleIdentifier.map { (id: $0, pid: app.processIdentifier) } }
     // Every app answers for itself, and a busy one can take its time.
     return await Task.detached(priority: .userInitiated) {
-      var scan = MenuBarScan(iconOwners: [], hasOverflow: false)
+      var scan = MenuBarScan(iconOwners: [], hasOverflow: nil)
       for app in apps {
         let icons = icons(of: app.pid)
+        if icons.isEmpty { continue }
         if app.id == menuBarAgent {
           scan.hasOverflow = icons.contains { $0.string(kAXIdentifierAttribute) == overflowButton }
-        } else if !icons.isEmpty {
+        } else {
           scan.iconOwners.insert(app.id)
         }
       }
@@ -58,7 +66,6 @@ enum MenuBarReader {
         .first
     else { return false }
     let element = AXUIElementCreateApplication(app.processIdentifier)
-    AXUIElementSetMessagingTimeout(element, 0.25)
     var level = element.value(kAXWindowsAttribute) as? [AXUIElement] ?? []
     for _ in 0..<4 {
       if level.contains(where: { $0.string(kAXIdentifierAttribute) == widgetButton }) {
@@ -71,7 +78,6 @@ enum MenuBarReader {
 
   private static func icons(of pid: pid_t) -> [AXUIElement] {
     let app = AXUIElementCreateApplication(pid)
-    AXUIElementSetMessagingTimeout(app, 0.25)
     guard let bar = app.element(kAXExtrasMenuBarAttribute) else { return [] }
     return bar.children
   }
