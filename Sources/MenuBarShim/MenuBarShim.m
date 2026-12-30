@@ -14,6 +14,11 @@ static SEL Activate(void) {
   return NSSelectorFromString(@"activateWithConfiguration:completionHandler:");
 }
 
+// An init method consumes its receiver and returns an owned object. Without
+// these attributes, ARC releases the receiver twice when the method returns nil.
+typedef __attribute__((ns_returns_retained)) id (*InitFunction)(
+    __attribute__((ns_consumed)) id, SEL, NSArray *, NSArray *);
+
 static SEL Invalidate(void) { return NSSelectorFromString(@"invalidate"); }
 
 static NSError *ErrorFromException(NSException *exception) {
@@ -44,7 +49,7 @@ static NSError *ErrorFromException(NSException *exception) {
   if (!self || !SFTRestriction.isSupported) return nil;
   @try {
     // Both lists must be arrays. The framework indexes into them.
-    _configuration = ((id(*)(id, SEL, NSArray *, NSArray *))objc_msgSend)(
+    _configuration = ((InitFunction)objc_msgSend)(
         [NSClassFromString(@"MBAssessmentModeConfiguration") alloc], ConfigurationInit(),
         [systemItems copy], [bundleIdentifiers copy]);
     _assertion = [[NSClassFromString(@"MBAssessmentModeAssertion") alloc] init];
@@ -74,7 +79,10 @@ static NSError *ErrorFromException(NSException *exception) {
   @try {
     ((void (*)(id, SEL))objc_msgSend)(_assertion, Invalidate());
   } @catch (NSException *exception) {
-    NSLog(@"Soffit could not lift a menu bar restriction: %@", exception);
+    // macOS lifts every restriction when the process ends. That is the one way
+    // left to bring the icons back.
+    NSLog(@"Soffit quits because it could not lift a menu bar restriction: %@", exception);
+    abort();
   }
 }
 

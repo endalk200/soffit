@@ -22,7 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)activateWithCompletion:(void(NS_SWIFT_SENDABLE ^)(NSError *_Nullable error))completion
     NS_SWIFT_DISABLE_ASYNC;
 
-/// Lifts the restriction. macOS also lifts it when the process exits.
+/// Lifts the restriction, or cancels it if macOS has not applied it yet.
+/// Calling this more than once is safe. macOS also lifts the restriction when
+/// the process exits.
 - (void)invalidate;
 
 @end

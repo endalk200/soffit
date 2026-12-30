@@ -24,19 +24,16 @@ struct PrivateMenuBar: MenuBarRestricting {
 }
 
 private final class PrivateRestriction: Restriction {
-  private var restriction: SFTRestriction?
+  private let restriction: SFTRestriction
 
   init(_ restriction: SFTRestriction) { self.restriction = restriction }
 
   func activate(completion: @escaping @MainActor (HidingFailure?) -> Void) {
-    restriction?.activate { error in
+    restriction.activate { error in
       let failure = error.map { HidingFailure.rejected($0.localizedDescription) }
       MainActor.assumeIsolated { completion(failure) }
     }
   }
 
-  func invalidate() {
-    restriction?.invalidate()
-    restriction = nil
-  }
+  func invalidate() { restriction.invalidate() }
 }
