@@ -6,30 +6,36 @@ import ServiceManagement
 @Observable
 final class LoginItem {
   private(set) var isEnabled = false
-  private(set) var note: String?
+  private var needsApproval = false
+  /// Why the last change failed. It stays until the next change.
+  private var failure: String?
 
   init() { refresh() }
+
+  var note: String? {
+    if let failure { return "macOS could not change this setting. (\(failure))" }
+    return needsApproval
+      ? "Turn on Soffit in System Settings › General › Login Items to finish." : nil
+  }
 
   /// The user can also change this in System Settings.
   func refresh() {
     let status = SMAppService.mainApp.status
     isEnabled = status == .enabled || status == .requiresApproval
-    note =
-      status == .requiresApproval
-      ? "Turn on Soffit in System Settings › General › Login Items to finish." : nil
+    needsApproval = status == .requiresApproval
   }
 
   func setEnabled(_ enabled: Bool) {
+    failure = nil
     do {
       if enabled {
         try SMAppService.mainApp.register()
       } else {
         try SMAppService.mainApp.unregister()
       }
-      refresh()
     } catch {
-      refresh()
-      note = "macOS could not change this setting. (\(error.localizedDescription))"
+      failure = error.localizedDescription
     }
+    refresh()
   }
 }
