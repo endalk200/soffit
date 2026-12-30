@@ -6,7 +6,11 @@ enum MenuBarPointer {
   private static func isInMenuBar(_ location: NSPoint) -> Bool {
     guard let screen = NSScreen.screens.first(where: { NSMouseInRect(location, $0.frame, false) })
     else { return false }
-    let height = max(NSStatusBar.system.thickness, screen.safeAreaInsets.top)
+    // The visible frame gives the real height, except while the menu bar hides
+    // itself. The other two are the least it can be.
+    let height = max(
+      screen.frame.maxY - screen.visibleFrame.maxY, screen.safeAreaInsets.top,
+      NSStatusBar.system.thickness)
     return location.y >= screen.frame.maxY - height
   }
 

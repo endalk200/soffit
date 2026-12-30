@@ -13,7 +13,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     model.controller.onFailure = { [weak self] in self?.openSettings() }
     model.start()
-    if model.settings.hiddenApps.isEmpty { openSettings() }
+    // Without the permission, the clock does not work while icons are hidden.
+    // Settings says how to grant it.
+    if model.settings.hiddenApps.isEmpty || model.access == .none { openSettings() }
   }
 
   /// Opening Soffit again shows Settings. That also works when Soffit's icon is
