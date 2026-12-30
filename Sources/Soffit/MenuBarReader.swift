@@ -47,7 +47,12 @@ enum MenuBarReader {
     var element: AXUIElement?
     AXUIElementCopyElementAtPosition(
       AXUIElementCreateSystemWide(), Float(point.x), Float(point.y), &element)
-    // The point can hit something inside the clock, such as its text.
+    // At the top and bottom edge of the menu bar, the point hits the box around
+    // the clock. macOS counts that as a click on the clock too.
+    if let inside = element?.children.first(where: { $0.string(kAXIdentifierAttribute) == clock }) {
+      return inside
+    }
+    // The point can also hit something inside the clock, such as its text.
     for _ in 0..<4 {
       guard let current = element else { return nil }
       if current.string(kAXIdentifierAttribute) == clock { return current }
@@ -67,7 +72,8 @@ enum MenuBarReader {
     else { return false }
     let element = AXUIElementCreateApplication(app.processIdentifier)
     var level = element.value(kAXWindowsAttribute) as? [AXUIElement] ?? []
-    for _ in 0..<4 {
+    // The button is four or five levels down, depending on what is shown.
+    for _ in 0..<5 {
       if level.contains(where: { $0.string(kAXIdentifierAttribute) == widgetButton }) {
         return true
       }

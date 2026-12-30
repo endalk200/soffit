@@ -46,6 +46,7 @@ final class ClockClicks {
       let point = MenuBarPointer.accessibilityPoint(location),
       let clock = MenuBarReader.clock(at: point)
     else { return }
+    isOpening = false
     controller.setPaused(true)
     Task {
       try? await Task.sleep(for: Self.pressDelay)
