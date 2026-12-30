@@ -55,6 +55,17 @@ struct SettingsTests {
     #expect(settings.shortcut == .standard)
   }
 
+  @Test(
+    "A saved shortcut that cannot work falls back to the standard one",
+    arguments: [
+      Shortcut(keyCode: 65_536, modifiers: [.command]), Shortcut(keyCode: 0, modifiers: []),
+    ])
+  func unusableShortcut(_ shortcut: Shortcut) throws {
+    let storage = MemoryStorage()
+    storage.set(try JSONEncoder().encode(shortcut), forKey: "shortcut")
+    #expect(SettingsStore(storage: storage).shortcut == .standard)
+  }
+
   @Test("A shortcut needs Command, Option, or Control")
   func usableShortcuts() {
     #expect(Shortcut.standard.isUsable)

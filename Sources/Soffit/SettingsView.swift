@@ -35,7 +35,7 @@ struct SettingsView: View {
         if model.access == .limited {
           Text("Soffit can see only some apps").font(.headline)
           Text(
-            "Icons of the apps you did not choose are missing from this list. To see them all, remove Soffit in “\(MenuBarAccess.settingName)”, add it again, and choose Override System Protections."
+            "Icons of the apps you did not choose are missing from this list. The clock may not open Notification Center while icons are hidden. To see them all, remove Soffit in “\(MenuBarAccess.settingName)”, add it again, and choose Override System Protections."
           )
         } else {
           Text("Let Soffit find your icons").font(.headline)
@@ -109,7 +109,7 @@ struct SettingsView: View {
       } label: {
         Text("Shortcut to show or hide")
         if model.shortcut.isRejected {
-          Text("Another app uses this shortcut. Choose a different one.")
+          Text("macOS did not accept this shortcut. Choose a different one.")
         }
       }
       Toggle(isOn: opensAtLogin) {

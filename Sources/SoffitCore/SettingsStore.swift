@@ -63,13 +63,14 @@ public final class SettingsStore {
     let seconds = storage.object(forKey: Key.rehideDelay) as? Int ?? Self.defaultRehideDelay
     rehideDelay = seconds > 0 ? seconds : nil
 
-    // Empty data means that the user removed the shortcut. Missing or
-    // unreadable data falls back to the standard one.
+    // Empty data means that the user removed the shortcut. Missing or damaged
+    // data falls back to the standard one.
     let data = storage.object(forKey: Key.shortcut) as? Data
     if let data, data.isEmpty {
       shortcut = nil
     } else {
-      shortcut = data.flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) } ?? .standard
+      let saved = data.flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) }
+      shortcut = saved.flatMap { $0.isUsable ? $0 : nil } ?? .standard
     }
   }
 }

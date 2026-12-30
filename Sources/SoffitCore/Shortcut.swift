@@ -30,9 +30,9 @@ public struct Shortcut: Codable, Equatable, Sendable {
   /// Control-Option-Command-M. The M key has the key code 46.
   public static let standard = Shortcut(keyCode: 46, modifiers: [.control, .option, .command])
 
-  /// Whether the shortcut is safe to take over in every app. Without one of
-  /// these modifiers, it would swallow ordinary typing.
+  /// Whether the shortcut has a real key and is safe to take over in every app.
+  /// Without one of these modifiers, it would swallow ordinary typing.
   public var isUsable: Bool {
-    !modifiers.isDisjoint(with: [.command, .option, .control])
+    keyCode <= UInt16.max && !modifiers.isDisjoint(with: [.command, .option, .control])
   }
 }
