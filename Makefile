@@ -28,5 +28,5 @@ check: lint test build ## Run every check: lint, test, and build
 install: build ## Build Soffit, copy it to /Applications, and open it
 	osascript -e 'if application id "$(BUNDLE_ID)" is running then quit application id "$(BUNDLE_ID)"' || true
 	@for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -xq Soffit || break; sleep 0.5; done
-	rsync --archive build/Soffit.app/ /Applications/Soffit.app/
+	rsync --archive --delete build/Soffit.app/ /Applications/Soffit.app/
 	open /Applications/Soffit.app
