@@ -36,7 +36,7 @@ You need macOS 27 and Xcode 27.2 or later.
 
 Soffit has to run from the Applications folder. From any other folder, macOS would hide Soffit's own icon together with the others, so Soffit refuses to hide anything there.
 
-macOS describes this permission as full control of your Mac, because it has no smaller one for reading the menu bar. Soffit uses it to see which apps have icons, and to press the clock for you while icons are hidden. If you choose **Choose Apps** instead, Soffit lists only the apps you pick.
+macOS describes this permission as full control of your Mac, because it has no smaller one for reading the menu bar. Soffit uses it to see which apps have icons, and to press the clock for you while icons are hidden. If you choose **Choose Apps** instead, Soffit lists only the apps you pick, and the clock may not open Notification Center while icons are hidden.
 
 macOS ties the permission to the app's signature. Without a signing identity, each build has a new signature. After you install a new build, select Soffit in the list, remove it with **−**, and add it again. To keep the permission between builds, sign with your own identity: `make install SIGN_IDENTITY="Apple Development"`.
 
@@ -64,7 +64,7 @@ That route has limits:
 - Soffit leaves Apple's own icons alone. To hide Wi-Fi or Battery, use **System Settings › Menu Bar**.
 - While Soffit hides any app, macOS also hides the icons of apps that run from outside the Applications folder. Soffit marks those apps in its list.
 - Showing the hidden icons cannot make room for them. If your menu bar is full, macOS keeps some behind its own **«** button.
-- While icons are hidden, macOS ignores clicks on the clock. Soffit passes them on, so Notification Center still opens. The hidden icons can appear for a moment when it does.
+- While icons are hidden, macOS ignores clicks on the clock. Soffit passes them on, so Notification Center still opens. That needs the permission from the setup, and Soffit opens its window at launch if the permission is missing. The hidden icons can appear for a moment when it does.
 - The list relies on a private macOS framework. A macOS update can break it, and Soffit cannot be in the App Store. If the framework stops working, Soffit leaves every icon in view and tells you.
 
 ## Work on the code

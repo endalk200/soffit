@@ -14,7 +14,8 @@ final class ClockClicks {
 
   private let controller: VisibilityController
   private var monitor: Any?
-  private var wasOpen = false
+  /// Whether the user pressed the clock to open Notification Center.
+  private var isOpening = false
 
   init(controller: VisibilityController) { self.controller = controller }
 
@@ -31,15 +32,17 @@ final class ClockClicks {
   }
 
   private func pressed(at location: NSPoint) {
-    guard controller.isRestricting, MenuBarPointer.accessibilityPoint(location) != nil else {
+    isOpening = false
+    guard controller.isRestricting, let point = MenuBarPointer.accessibilityPoint(location) else {
       return
     }
-    wasOpen = MenuBarReader.isNotificationCenterOpen
+    // A click closes Notification Center even during a restriction.
+    isOpening =
+      !MenuBarReader.isNotificationCenterOpen && MenuBarReader.clock(at: point) != nil
   }
 
   private func released(at location: NSPoint) {
-    // A click closes Notification Center even during a restriction.
-    guard controller.isRestricting, !wasOpen,
+    guard isOpening, controller.isRestricting,
       let point = MenuBarPointer.accessibilityPoint(location),
       let clock = MenuBarReader.clock(at: point)
     else { return }
