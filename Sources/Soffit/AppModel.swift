@@ -20,6 +20,7 @@ final class AppModel {
   @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
   init() {
+    MenuBarReader.limitWaiting()
     let settings = SettingsStore(storage: UserDefaults.standard)
     let controller = VisibilityController(
       menuBar: PrivateMenuBar(), settings: settings, scheduler: MainScheduler(),
@@ -74,14 +75,14 @@ final class AppModel {
     access = MenuBarAccess.current
     loginItem.refresh()
     // More access can bring more icons, also from Apple's overflow.
-    if access != previous, access != .none { Task { await finder.search() } }
+    if access != previous, access != .none {
+      settings.hasSearchedOverflow = false
+      findIcons()
+    }
   }
 
-  /// Fills the list. The first time, it also searches Apple's overflow.
   func findIcons() {
-    Task {
-      if settings.hasSearchedOverflow { await finder.refresh() } else { await finder.search() }
-    }
+    Task { await finder.findIcons() }
   }
 
   private func runningAppsChanged() {

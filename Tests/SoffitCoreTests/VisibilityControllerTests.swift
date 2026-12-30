@@ -264,6 +264,16 @@ struct FailureTests {
     expectAllVisible(f, .timedOut)
   }
 
+  @Test("macOS never answers a later restriction, so the earlier one goes too")
+  func laterTimesOut() {
+    let f = Fixture()
+    f.controller.hide()
+    f.menuBar.answer = .wait
+    f.controller.setHidden(true, app: "b")
+    f.scheduler.advance(by: 3)
+    expectAllVisible(f, .timedOut)
+  }
+
   @Test("Revealing wins over a request that macOS is still working on")
   func revealWhilePending() {
     let f = Fixture()

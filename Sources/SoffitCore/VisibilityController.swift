@@ -14,6 +14,13 @@ public final class VisibilityController {
   /// Whether macOS is limiting the menu bar for Soffit at the moment.
   public var isRestricting: Bool { active != nil }
 
+  /// Whether macOS has not answered the latest request yet.
+  var isActivating: Bool { pending != nil }
+
+  /// Whether the apps given to `setClearedApps` are out of the way now. A
+  /// reveal, a failure, or a pause ends that.
+  var isClearing: Bool { clearedApps != nil && !isPaused && isRestricting && !isActivating }
+
   /// Called after each new failure.
   @ObservationIgnored public var onFailure: (@MainActor () -> Void)?
 
@@ -65,6 +72,7 @@ public final class VisibilityController {
 
   public func reveal() {
     isHiding = false
+    clearedApps = nil
     apply()
     startRehideTimer()
   }
@@ -102,7 +110,8 @@ public final class VisibilityController {
   /// Hides these apps as well, to make room for the icons in Apple's overflow.
   /// Pass nil to go back to what the user chose.
   public func setClearedApps(_ bundleIDs: Set<String>?) {
-    if bundleIDs != nil { failure = nil }
+    // Starting over is a new attempt. A later step must not erase a failure.
+    if clearedApps == nil, bundleIDs != nil { failure = nil }
     clearedApps = bundleIDs
     apply()
   }
